@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Countryballmaker.com</title>
+    <style>
+        :root {
+            --bg-color: #f1f2f6;
+            --card-bg: #ffffff;
+            --primary-color: #2f3542;
+            --accent-color: #57606f;
+            --border-color: #ced6e0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--primary-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        header h1 {
+            margin: 0;
+            color: var(--primary-color);
+            font-size: 2.3rem;
+            font-weight: 800;
+        }
+
+        header p {
+            margin: 5px 0 0 0;
+            color: var(--accent-color);
+        }
+
+        .container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 25px;
+            max-width: 1050px;
+            width: 100%;
+            justify-content: center;
+        }
+
+        .panel {
+            background: var(--card-bg);
+            padding: 25px;
+            border-radius: 14px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.06);
+            border: 1px solid var(--border-color);
+            flex: 1.2;
+            min-width: 340px;
+            max-width: 480px;
+        }
+
+        .preview-panel {
+            background: var(--card-bg);
+            padding: 25px;
+            border-radius: 14px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.06);
+            border: 1px solid var(--border-color);
+            flex: 1;
+            min-width: 340px;
+            max-width: 430px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: fit-content;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 6px;
+            font-size: 0.95rem;
+        }
+
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            box-sizing: border-box;
+            font-size: 0.95rem;
+            background-color: #f8f9fa;
+            cursor: pointer;
+        }
+
+        .paste-box {
+            border: 2px dashed var(--accent-color);
+            background: #fdfdfd;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-bottom: 5px;
+        }
+
+        .paste-box:hover {
+            background: #f1f2f6;
+            border-color: var(--primary-color);
+        }
+
+        .paste-box p {
+            margin: 0 0 8px 0;
+            font-size: 0.85rem;
+            color: var(--accent-color);
+            font-weight: 500;
+        }
+
+        .file-btn {
+            background-color: var(--accent-color);
+            color: white;
+            padding: 5px 12px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            display: inline-block;
+            font-weight: 600;
+        }
+
+        .input-hidden { display: none; }
+
+        .thumb-container {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 5px;
+        }
+
+        .thumb {
+            width: 55px;
+            height: 35px;
+            object-fit: cover;
+            border: 1px solid #ccc;
+            display: none;
+            border-radius: 4px;
+        }
+
+        .btn-create {
+            width: 100%;
+            background-color: #2ed573;
+            color: white;
+            border: none;
+            padding: 15px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            box-shadow: 0 4px 0px #26af5f;
+            transition: all 0.1s;
+            margin-top: 10px;
+        }
+
+        .btn-create:active {
+            transform: translateY(4px);
+            box-shadow: none;
+        }
+
+        .btn-download {
+            margin-top: 15px;
+            width: 100%;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 11px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            display: none;
+        }
+
+        canvas {
+            background: #ffffff;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            max-width: 100%;
+            height: auto;
+        }
+
+        footer {
+            margin-top: 30px;
+            font-weight: bold;
+            color: #a4b0be;
+            font-size: 1rem;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>countryballmaker.com</h1>
+        <p>Orijinal Şablon Hassasiyetli Editör Sistemi</p>
+    </header>
+
+    <div class="container">
+        <div class="panel">
+            
+            <div class="form-group">
+                <label>1. Ülke Bayrağı (Görsel kopyalayıp PASTE yapın veya seçin):</label>
+                <div class="paste-box" id="flagZone" onclick="document.getElementById('flagInput').click()">
+                    <p id="flagStatus">Bayrağı Ctrl+V ile yapıştırın veya dosyadan aktarın.</p>
+                    <span class="file-btn">Bayrak Seç</span>
+                    <input type="file" id="flagInput" class="input-hidden" accept="image/*" onchange="handleImageUpload(event, 'flag')">
+                </div>
+                <center><img id="flagThumb" class="thumb" alt="Bayrak Önizleme"></center>
+            </div>
+
+            <div class="form-group">
+                <label>2. Kralliyet Arması (İsteğe Bağlı - PASTE yapın veya seçin):</label>
+                <div class="paste-box" id="coatZone" onclick="document.getElementById('coatInput').click()">
+                    <p id="coatStatus">Armayı Ctrl+V ile yapıştırın veya dosyadan aktarın.</p>
+                    <span class="file-btn">Arma Seç</span>
+                    <input type="file" id="coatInput" class="input-hidden" accept="image/*" onchange="handleImageUpload(event, 'coat')">
+                </div>
+                <center><img id="coatThumb" class="thumb" alt="Arma Önizleme"></center>
+            </div>
+
+            <div class="form-group">
+                <label for="shapeSelect">3. Countryball Form Şekli:</label>
+                <select id="shapeSelect" onchange="createCountryball()">
+                    <option value="template">Orijinal Şablon Formu (image_2.png Birebir Çizgi)</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="eyeStyle">4. Göz İfadesi (Göz bebeği içermez):</label>
+                <select id="eyeStyle" onchange="createCountryball()">
+                    <option value="normal">Normal Bakış</option>
+                    <option value="shocked">Şaşkın (Hafif Yamuk/Asimetrik)</option>
+                    <option value="angry">Öfkeli Tarz</option>
+                    <option value="sad">Üzgün Bakış</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="accessorySelect">5. Kafaya Takılan Eşya / Aksesuar:</label>
+                <select id="accessorySelect" onchange="createCountryball()">
+                    <option value="none">- Aksesuar Yok -</option>
+                    <option value="knight">Şövalye Kaskı</option>
+                    <option value="tophat">Silindir Şapka (Centilmen)</option>
+                    <option value="fez">Geleneksel Fes</option>
+                    <option value="crown">Kral Tacı</option>
+                    <option value="monocle">Monokl Gözlük</option>
+                </select>
+            </div>
+
+            <button class="btn-create" onclick="createCountryball()">CREATE / OLUŞTUR</button>
+        </div>
+
+        <div class="preview-panel">
+            <canvas id="ballCanvas" width="400" height="400"></canvas>
+            <button id="downloadBtn" class="btn-download" onclick="downloadBall()">Görseli İndir (.PNG)</button>
+        </div>
+    </div>
+
+    <footer>
+        San Sebastian IRL
+    </footer>
+
+    <script>
+        let loadedFlag = null;
+        let loadedCoat = null;
+        let activeZone = 'flag'; // Son tıklanan veya işlem yapılan alanı yakalamak için
+
+        // Sayfa açıldığında varsayılan olarak pürüzsüz iki renkli şablon yüklemesi
+        window.onload = function() {
+            const initCanvas = document.createElement('canvas');
+            initCanvas.width = 150; initCanvas.height = 100;
+            const ictx = initCanvas.getContext('2d');
+            ictx.fillStyle = '#e84118'; ictx.fillRect(0,0,150,50);
+            ictx.fillStyle = '#f5f6fa'; ictx.fillRect(0,50,150,50);
+            loadedFlag = initCanvas;
+            createCountryball();
+        };
+
+        // Gelişmiş Pano (Paste) Yönetimi
+        // Kullanıcı fareyi hangi kutunun üzerine getirirse veya tıklarsa oraya paste yapabilir
+        document.getElementById('flagZone').addEventListener('mouseenter', () => activeZone = 'flag');
+        document.getElementById('coatZone').addEventListener('mouseenter', () => activeZone = 'coat');
+
+        window.addEventListener('paste', function(e) {
+            const items = (e.clipboardData || e.originalEvent.clipboardData).items;
+            for (let i = 0; i < items.length; i++) {
+                if (items[i].type.indexOf('image') !== -1) {
+                    const blob = items[i].getAsFile();
+                    const reader = new FileReader();
+                    reader.onload = function(event) {
+                        processImageData(event.target.result, activeZone);
+                    };
+                    reader.readAsDataURL(blob);
+                }
+            }
+        });
+
+        function handleImageUpload(e, target) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    processImageData(event.target.result, target);
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function processImageData(src, target) {
+            const img = new Image();
+            img.src = src;
+            img.onload = function() {
+                if (target === 'flag') {
+                    loadedFlag = img;
+                    const thumb = document.getElementById('flagThumb');
+                    thumb.src = src; thumb.style.display = 'block';
+                    document.getElementById('flagStatus').innerText = "📋 Bayrak şablona aktarıldı!";
+                } else {
+                    loadedCoat = img;
+                    const thumb = document.getElementById('coatThumb');
+                    thumb.src = src; thumb.style.display = 'block';
+                    document.getElementById('coatStatus').innerText = "📋 Arma sisteme eklendi!";
+                }
+                createCountryball();
+            };
+        }
+
+        // ASLA DIŞARI ÇIKMAYAN ORİJİNAL İMAGE_2.PNG ŞABLON ÇİZGİSİ
+        function drawOrijinalSablon(ctx, cx, cy, rx, ry) {
+            ctx.beginPath();
+            ctx.moveTo(cx - rx * 0.95, cy - ry * 0.2);
+            ctx.bezierCurveTo(cx - rx * 0.95, cy - ry * 0.95, cx + rx * 0.95, cy - ry * 0.95, cx + rx * 0.95, cy - ry * 0.2);
+            ctx.bezierCurveTo(cx + rx * 1.02, cy + ry * 0.3, cx + rx * 0.92, cy + ry * 0.92, cx, cy + ry * 1.0);
+            ctx.bezierCurveTo(cx - rx * 0.92, cy + ry * 0.92, cx - rx * 1.02, cy + ry * 0.3, cx - rx * 0.95, cy - ry * 0.2);
+            ctx.closePath();
+        }
+
+        // ANA ÇİZİM VE BİRLEŞTİRME MOTORU
+        function createCountryball() {
+            const canvas = document.getElementById('ballCanvas');
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            const eyeStyle = document.getElementById('eyeStyle').value;
+            const accessory = document.getElementById('accessorySelect').value;
+
+            let cx = 200, cy = 210;
+            let rx = 135, ry = 120; // Tam şablon ölçeği
+
+            // 1. ADIM: Bayrağı Şablon İçine Tam Oturt (Sıfır Taşma / Akıllı Tarama)
+            if (loadedFlag) {
+                ctx.save();
+                drawOrijinalSablon(ctx, cx, cy, rx, ry);
+                ctx.clip(); // Bayrak asla bu sınırların dışına çıkamaz
+
+                ctx.imageSmoothingEnabled = true;
+                ctx.imageSmoothingQuality = 'high';
+                ctx.drawImage(loadedFlag, cx - rx - 10, cy - ry - 10, rx * 2 + 20, ry * 2 + 20);
+
+                // Kralliyet Arması Varsa Bayrağın Tam Ortasına Yerleştirilir
+                if (loadedCoat) {
+                    let coatW = rx * 0.5;
+                    let coatH = ry * 0.5;
+                    ctx.drawImage(loadedCoat, cx - coatW / 2, cy - coatH / 4, coatW, coatH);
+                }
+
+                // Gölgelendirme filtresi katmanı
+                let shadowGrad = ctx.createRadialGradient(cx - 20, cy - 20, 30, cx, cy, rx);
+                shadowGrad.addColorStop(0, 'rgba(255,255,255,0.02)');
+                shadowGrad.addColorStop(0.8, 'rgba(0,0,0,0.0)');
+                shadowGrad.addColorStop(1, 'rgba(0,0,0,0.15)');
+                ctx.fillStyle = shadowGrad;
+                ctx.fillRect(cx - rx - 20, cy - ry - 20, rx * 2 + 40, ry * 2 + 40);
+                
+                ctx.restore();
+            }
+
+            // 2. ADIM: Şablonun Orijinal Kalın Siyah Çizgisini Çek
+            ctx.save();
+            ctx.lineJoin = 'round';
+            drawOrijinalSablon(ctx, cx, cy, rx, ry);
+            ctx.lineWidth = 7;
+            ctx.strokeStyle = '#000000';
+            ctx.stroke();
+            ctx.restore();
+
+            // 3. ADIM: Dışa Dengeli ve Minik Göz Kombinasyonları
+            drawPerfectEyes(ctx, cx, cy, rx, ry, eyeStyle);
+
+            // 4. ADIM: Aksesuar Çizimi
+            drawSelectedAccessory(ctx, cx, cy, rx, ry, accessory);
+
+            document.getElementById('downloadBtn').style.display = 'block';
+        }
+
+        function drawPerfectEyes(ctx, cx, cy, rx, ry, style) {
+            ctx.fillStyle = '#ffffff';
+            ctx.strokeStyle = '#000000';
+            ctx.lineWidth = 5.5;
+            ctx.lineJoin = 'round';
+
+            let eyeOffset = rx * 0.39; 
+            let leX = cx - eyeOffset;
+            let reX = cx + eyeOffset;
+            let eyeY = cy - (ry * 0.02);
+
+            let erx = rx * 0.15;
+            let ery = ry * 0.18;
+
+            // Sol Göz
+            ctx.save();
+            ctx.beginPath();
+            if (style === 'shocked') {
+                ctx.ellipse(leX, eyeY - 2, erx * 1.1, ery * 1.1, -0.06, 0, 2 * Math.PI);
+            } else {
+                ctx.ellipse(leX, eyeY, erx, ery, 0, 0, 2 * Math.PI);
+            }
+            ctx.fill(); ctx.stroke();
+            ctx.restore();
+
+            // Right Göz
+            ctx.save();
+            ctx.beginPath();
+            if (style === 'shocked') {
+                ctx.ellipse(reX, eyeY, erx * 1.1, ery * 1.1, 0.06, 0, 2 * Math.PI);
+            } else {
+                ctx.ellipse(reX, eyeY, erx, ery, 0, 0, 2 * Math.PI);
+            }
+            ctx.fill(); ctx.stroke();
+            ctx.restore();
+
+            // İfadeler
+            ctx.fillStyle = '#000000';
+            ctx.lineWidth = 5.5;
+
+            if (style === 'angry') {
+                ctx.beginPath(); ctx.moveTo(leX - erx - 2, eyeY - ery - 2); ctx.lineTo(leX + erx + 2, eyeY - ery + 10); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(reX + erx + 2, eyeY - ery - 2); ctx.lineTo(reX - erx - 2, eyeY - ery + 10); ctx.stroke();
+            } 
+            else if (style === 'sad') {
+                ctx.beginPath(); ctx.moveTo(leX - erx - 2, eyeY - ery + 8); ctx.lineTo(leX + erx + 2, eyeY - ery - 2); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(reX + erx + 2, eyeY - ery + 8); ctx.lineTo(reX - erx - 2, eyeY - ery - 2); ctx.stroke();
+            }
+            else if (style === 'shocked') {
+                ctx.lineWidth = 3;
+                ctx.beginPath(); ctx.arc(leX, eyeY - ery - 4, erx * 0.85, Math.PI, 0); ctx.stroke();
+                ctx.beginPath(); ctx.arc(reX, eyeY - ery - 4, erx * 0.85, Math.PI, 0); ctx.stroke();
+            }
+        }
+
+        function drawSelectedAccessory(ctx, cx, cy, rx, ry, type) {
+            if (type === 'none') return;
+
+            ctx.lineWidth = 5;
+            ctx.strokeStyle = '#000000';
+            ctx.lineJoin = 'round';
+            let topY = cy - ry * 0.72;
+
+            if (type === 'knight') {
+                ctx.fillStyle = '#95a5a6';
+                ctx.beginPath();
+                ctx.moveTo(cx - rx * 0.78, topY + 10);
+                ctx.quadraticCurveTo(cx, topY - ry * 0.85, cx + rx * 0.78, topY + 10);
+                ctx.lineTo(cx + rx * 0.38, topY + 40);
+                ctx.lineTo(cx - rx * 0.38, topY + 40);
+                ctx.closePath(); ctx.fill(); ctx.stroke();
+
+                ctx.fillStyle = '#e74c3c';
+                ctx.beginPath(); ctx.moveTo(cx, topY - ry * 0.55);
+                ctx.quadraticCurveTo(cx - 25, topY - ry * 1.05, cx - 40, topY - ry * 0.65);
+                ctx.closePath(); ctx.fill(); ctx.stroke();
+            }
+
+            if (type === 'tophat') {
+                ctx.fillStyle = '#2c3e50';
+                ctx.fillRect(cx - rx * 0.75, topY - 10, rx * 1.5, 12);
+                ctx.strokeRect(cx - rx * 0.75, topY - 10, rx * 1.5, 12);
+                ctx.fillRect(cx - rx * 0.42, topY - 75, rx * 0.84, 65);
+                ctx.strokeRect(cx - rx * 0.42, topY - 75, rx * 0.84, 65);
+                ctx.fillStyle = '#e74c3c';
+                ctx.fillRect(cx - rx * 0.42, topY - 20, rx * 0.84, 10);
+            }
+
+            if (type === 'fez') {
+                ctx.fillStyle = '#c0392b';
+                ctx.beginPath();
+                ctx.moveTo(cx - 35, topY + 15);
+                ctx.lineTo(cx - 25, topY - 40);
+                ctx.lineTo(cx + 25, topY - 40);
+                ctx.lineTo(cx + 35, topY + 15);
+                ctx.closePath(); ctx.fill(); ctx.stroke();
+                ctx.strokeStyle = '#000000'; ctx.lineWidth = 3;
+                ctx.beginPath(); ctx.moveTo(cx, topY - 40);
+                ctx.quadraticCurveTo(cx + 22, topY - 30, cx + 32, topY); ctx.stroke();
+            }
+
+            if (type === 'crown') {
+                ctx.fillStyle = '#f1c40f';
+                ctx.beginPath();
+                let ty = topY + 10;
+                ctx.moveTo(cx - 45, ty); ctx.lineTo(cx - 55, ty - 32); ctx.lineTo(cx - 22, ty - 10);
+                ctx.lineTo(cx, ty - 42); ctx.lineTo(cx + 22, ty - 10); ctx.lineTo(cx + 55, ty - 32);
+                ctx.lineTo(cx + 45, ty);
+                ctx.closePath(); ctx.fill(); ctx.stroke();
+            }
+
+            if (type === 'monocle') {
+                ctx.lineWidth = 4; ctx.strokeStyle = '#f1c40f';
+                let gx = cx + (rx * 0.39);
+                ctx.beginPath(); ctx.arc(gx, cy - (ry * 0.02), rx * 0.18, 0, 2 * Math.PI); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(gx + rx * 0.13, cy - (ry * 0.02));
+                ctx.quadraticCurveTo(cx + rx - 5, cy + 20, cx + rx - 10, cy + ry * 0.35); ctx.stroke();
+            }
+        }
+
+        function downloadBall() {
+            const canvas = document.getElementById('ballCanvas');
+            const link = document.createElement('a');
+            link.download = 'countryballmaker-output.png';
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+        }
+    </script>
+</body>
+</html>
